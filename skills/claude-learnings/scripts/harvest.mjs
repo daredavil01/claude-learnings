@@ -2,11 +2,13 @@
 // Harvest learnings entries from many repos, grouped by tag.
 //
 // Usage:
-//   node harvest.mjs [--since YYYY-MM-DD] [--tag name] <repo dir> [<repo dir> …]
+//   node harvest.mjs [--since YYYY-MM-DD] [--tag name] <repo dir | file> [… ]
 //
 // Reads LEARNINGS.md, LESSONS.md, lessons.md, learnings.md and docs/lessons.md in
-// each repo. Entries in the shared format (see templates/LEARNINGS.md) are
-// parsed; files in older formats are reported so they can be converted.
+// each repo directory, or the file itself when a path to a file is given (for
+// example a harvest ledger in docs/sources/). Entries in the shared format (see
+// templates/LEARNINGS.md) are parsed; an entry's optional **Repo:** line names
+// its repo. Files in older formats are reported so they can be converted.
 // No dependencies; Node 18+.
 
 import { readFileSync, existsSync, statSync } from "node:fs";
@@ -23,7 +25,7 @@ const CANDIDATES = [
 
 // ### 2026-11-02 · Short title   (also accepts "-" or "—" as separator)
 const HEADING = /^###\s+(\d{4}-\d{2}-\d{2})\s*[·\-—]\s*(.+?)\s*$/;
-const FIELD = /^\*\*(Trigger|Learning|Rule|Tags|Promoted):\*\*\s*(.*)$/;
+const FIELD = /^\*\*(Repo|Trigger|Learning|Rule|Tags|Promoted):\*\*\s*(.*)$/;
 
 function parseArgs(argv) {
   const opts = { since: null, tag: null, repos: [] };
@@ -48,7 +50,7 @@ export function parseEntries(text) {
     const line = rawLine.trimEnd();
     const h = line.match(HEADING);
     if (h) {
-      current = { date: h[1], title: h[2], Trigger: "", Learning: "", Rule: "", Tags: "", Promoted: "" };
+      current = { date: h[1], title: h[2], Repo: "", Trigger: "", Learning: "", Rule: "", Tags: "", Promoted: "" };
       entries.push(current);
       field = null;
       continue;
@@ -71,7 +73,7 @@ export function parseEntries(text) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help || opts.repos.length === 0) {
-    console.log("Usage: node harvest.mjs [--since YYYY-MM-DD] [--tag name] <repo dir> …");
+    console.log("Usage: node harvest.mjs [--since YYYY-MM-DD] [--tag name] <repo dir | file> …");
     process.exit(opts.help ? 0 : 1);
   }
 
@@ -82,9 +84,10 @@ function main() {
   for (const repoArg of opts.repos) {
     const repo = resolve(repoArg);
     const name = basename(repo);
+    const isFile = existsSync(repo) && statSync(repo).isFile();
     // Dedupe by inode: on case-insensitive disks LEARNINGS.md and learnings.md are one file.
     const seen = new Set();
-    const files = CANDIDATES.map((c) => join(repo, c)).filter((f) => {
+    const files = isFile ? [repo] : CANDIDATES.map((c) => join(repo, c)).filter((f) => {
       if (!existsSync(f)) return false;
       const id = `${statSync(f).dev}:${statSync(f).ino}`;
       if (seen.has(id)) return false;
@@ -95,7 +98,7 @@ function main() {
     for (const file of files) {
       const entries = parseEntries(readFileSync(file, "utf8"));
       if (entries.length === 0) {
-        unparsed.push(`${name}/${file.slice(repo.length + 1)}: no entries in the shared format`);
+        unparsed.push(`${isFile ? name : `${name}/${file.slice(repo.length + 1)}`}: no entries in the shared format`);
         continue;
       }
       for (const e of entries) {
@@ -106,7 +109,7 @@ function main() {
         for (const t of tags) {
           if (opts.tag && t !== opts.tag) continue;
           if (!byTag.has(t)) byTag.set(t, []);
-          byTag.get(t).push({ repo: name, ...e });
+          byTag.get(t).push({ ...e, repo: e.Repo || name });
         }
       }
     }

@@ -1,6 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>claude-learnings</title>
+<meta name="claude:search" content="An interactive infographic for claude-learnings, a Claude Code skill built from lessons recorded across twenty-two web repositories. Readers filter a pack-by-repository matrix, open the traps already paid for twice, and tick a done checklist. It looks like an engineering ledger: ruled sections, dot matrix and bar list.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="A Claude Code skill built from what nineteen repositories recorded about building them.">
+<meta name="description" content="A Claude Code skill built from what twenty-two repositories recorded about building them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -290,20 +296,22 @@ footer { border-top: 1px solid var(--rule); padding-top: 20px; display: flex; fl
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
 
   <header class="hero">
-    <p class="eyebrow">Claude Code skill · v0.1.0 · compiled 2 November 2026</p>
+    <p class="eyebrow">Claude Code skill · v0.2.0 · harvested 18 December 2026</p>
     <h1>claude<span>-</span>learnings</h1>
-    <p class="thesis">Every rule in it was paid for once. Sixteen were paid for twice.</p>
-    <p class="lede">A skill built from what nineteen repositories recorded about building them: Astro and Cloudflare sites, Supabase and D1 back ends, data stories, interactive pieces and video. It brings the fix from one repo into the next session in any other.</p>
+    <p class="thesis">Every rule in it was paid for once. Twenty-eight were paid for twice.</p>
+    <p class="lede">A skill built from what twenty-two repositories recorded about building them: Astro and Cloudflare sites, Supabase and D1 back ends, data stories, interactive pieces, video and AI features. It brings the fix from one repo into the next session in any other.</p>
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><b class="num">19</b><span>repositories read, read-only</span></div>
-      <div class="stat" role="listitem"><b class="num">~360</b><span>recorded entries consolidated</span></div>
-      <div class="stat" role="listitem"><b class="num">16</b><span>rule packs, loaded only when they apply</span></div>
+      <div class="stat" role="listitem"><b class="num">22</b><span>repositories read, read-only</span></div>
+      <div class="stat" role="listitem"><b class="num">~560</b><span>recorded entries: ~360 in November, 197 since</span></div>
+      <div class="stat" role="listitem"><b class="num" id="stat-packs">19</b><span>rule packs, loaded only when they apply</span></div>
       <div class="stat" role="listitem"><b class="num">10</b><span>core rules carried into every session</span></div>
-      <div class="stat" role="listitem"><b class="num">16</b><span>traps already paid for twice</span></div>
+      <div class="stat" role="listitem"><b class="num" id="stat-traps">28</b><span>traps already paid for twice</span></div>
     </div>
   </header>
 
@@ -313,24 +321,38 @@ footer { border-top: 1px solid var(--rule); padding-top: 20px; display: flex; fl
       <h2 id="h-why">The same lessons were learned over and over</h2>
     </div>
     <div class="findings">
-      <div class="finding"><h3>Fixes stayed where they were found</h3><p>Each fix sat in one repo's learnings file, where the next project never looked. The npm 11 lockfile broke Cloudflare's npm 10 build three times in two repos.</p></div>
+      <div class="finding"><h3>Fixes stayed where they were found</h3><p>Each fix sat in one repo's learnings file, where the next project never looked. The npm 11 lockfile broke Cloudflare's npm 10 build three times in two repos; by December it was six times in three.</p></div>
       <div class="finding"><h3>Lessons carried forward did not recur</h3><p>45-days imported its sister project's lessons on day one. Its log has no entry for either problem.</p></div>
       <div class="finding"><h3>Nine repos had no learnings file</h3><p>Their lessons lived in a 63 KB CLAUDE.md, decision records, audits and status logs, where nothing marked which were learned the hard way.</p></div>
       <div class="finding"><h3>Nothing covered the shell</h3><p>Shell traps, design handoffs, data stories, video and the lessons loop itself had no shared home until now.</p></div>
     </div>
   </section>
 
+  <section aria-labelledby="h-dec">
+    <div class="sec-head">
+      <p class="eyebrow">What the December harvest added</p>
+      <h2 id="h-dec">197 more lessons, and the skill's own check was wrong</h2>
+      <p>Six weeks after the first ledger, the same repos and three new ones were read again. Fourteen of them had recorded something new.</p>
+    </div>
+    <div class="findings">
+      <div class="finding"><h3>A fix blinded the overflow check</h3><p><code>overflow-x: clip</code> on the root makes <code>scrollWidth</code> equal the viewport whatever overflows; a 600 px probe still measured 375. The rule now checks element rectangles.</p></div>
+      <div class="finding"><h3>Failures shown as empty data</h3><p>A swallowed timeout became "nothing in the archive", a failed query "0 races", a vanished field zeroed every photo count. Three repos; core rule 3 now covers it.</p></div>
+      <div class="finding"><h3>A rule in a notes file did not stop the repeat</h3><p>The lockfile rule sat in a lessons file, not the step people follow, and the same break came back 14 days later.</p></div>
+      <div class="finding"><h3>Three new packs</h3><p>SEO and crawlers, fetching from third-party sources and government portals, and designing work for agents: each with evidence from three or more repos.</p></div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-matrix">
     <div class="sec-head">
       <p class="eyebrow">Inside the skill</p>
-      <h2 id="h-matrix">Sixteen packs, and where each lesson came from</h2>
+      <h2 id="h-matrix">Nineteen packs, and where each lesson came from</h2>
       <p>A filled dot means that repository recorded at least one lesson in the pack. Choose a pack to read its headline rules, or a repository code to see where it contributed. Underlined codes have a learnings file.</p>
     </div>
     <div class="chips" role="group" aria-label="Filter packs by tier">
       <button class="chip" data-tier="all" aria-pressed="true">All packs</button>
       <button class="chip" data-tier="Core" aria-pressed="false">Core · any project</button>
       <button class="chip" data-tier="Stack" aria-pressed="false">Stack · Cloudflare, Supabase, D1, Astro</button>
-      <button class="chip" data-tier="Domain" aria-pressed="false">Domain · languages, design, AI, stories</button>
+      <button class="chip" data-tier="Domain" aria-pressed="false">Domain · languages, design, AI, stories, SEO, fetching</button>
     </div>
     <div class="matrix-layout">
       <div>
@@ -367,12 +389,12 @@ footer { border-top: 1px solid var(--rule); padding-top: 20px; display: flex; fl
     <div class="flow">
       <div class="step"><p class="eyebrow">Session start</p><h3>Read before writing</h3><p>The repo's CLAUDE.md and learnings file, then <code>git status</code> for another session's files. Check what the repository contains before trusting a document that describes it.</p></div>
       <div class="step"><p class="eyebrow">While working</p><h3>Load the matching pack</h3><p>Touching the lockfile loads dependencies. Deploying to Pages loads Cloudflare. A stack the repo does not use contributes no rules.</p></div>
-      <div class="step"><p class="eyebrow">Before calling it done</p><h3>Run the checklist</h3><p>Deploy runtime, a failing guard seen once, 375 px in both themes, derived numbers, the reader's time zone, an untouched lockfile.</p></div>
+      <div class="step"><p class="eyebrow">Before calling it done</p><h3>Run the checklist</h3><p>Deploy runtime, a failing guard seen once, 375 px in both themes, error states instead of empty data, derived numbers, the reader's time zone, an untouched lockfile.</p></div>
       <div class="step"><p class="eyebrow">Session end</p><h3>Ask what surprised you</h3><p>Write an entry when surprised, corrected or slowed down, not on a schedule. Scheduled entries are the thin ones.</p></div>
     </div>
     <div class="ladder" aria-label="Promotion path">
       <div class="rung"><code>LEARNINGS.md</code><p>A repo entry records the trigger, with a number.</p></div>
-      <div class="rung"><code>CLAUDE.md</code><p>It becomes a repo rule when it recurs or blocks work.</p></div>
+      <div class="rung"><code>CLAUDE.md</code><p>It becomes a repo rule when it recurs or blocks work, written into the step that creates the bad state.</p></div>
       <div class="rung"><code>claude-learnings</code><p>It joins the skill when it would help a different repo.</p></div>
     </div>
 <pre class="entry"><span class="k">### 2026-11-02 · Short title</span>
@@ -393,7 +415,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 20px; display: flex; fl
       <ul class="checklist" id="checklist"></ul>
       <div class="meter">
         <p class="eyebrow">Done means done</p>
-        <b class="num" id="meter-n">0/11</b>
+        <b class="num" id="meter-n">0/12</b>
         <div class="track"><i id="meter-bar"></i></div>
         <p id="meter-msg">Nothing checked yet.</p>
         <button class="ghost" id="reset" type="button">Clear ticks</button>
@@ -424,14 +446,14 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
         <h3>Harvest new lessons</h3>
         <p>Collects shared-format entries from every repo, grouped by tag.</p>
 <pre id="cmd-c">node skills/claude-learnings/scripts/harvest.mjs \
-  --since 2026-11-02 ~/code/*</pre>
+  --since 2026-12-18 ~/code/*</pre>
         <button class="ghost" type="button" data-copy="cmd-c">Copy command</button>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>Built from the Build Lessons Ledger, 2 November 2026 · 19 repositories, read in place</span>
+    <span>Built from the Build Lessons Ledger (2 November 2026) and Harvest (18 December 2026) · 22 repositories, read in place</span>
     <span>github.com/daredavil01/claude-learnings</span>
   </footer>
 </div>
@@ -443,13 +465,13 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
     ["LCC", "low-cost-clinick", "Clinic site and admin, Workers + D1 + R2 + Hono", true],
     ["45D", "45-days", "Daily reading series, Astro on Cloudflare Pages", true],
     ["ATF", "after-the-feed", "Interactive story, sister of 45-days", true],
-    ["RF", "run-folio", "Runners' race portfolio, Astro + Supabase + Strava", true],
+    ["RF", "run-folio", "Runners' race portfolio, Astro + Supabase", true],
     ["TLWR", "the-long-way-around", "Scrollytelling, Vite + React canvas", true],
     ["PW2", "personal-webaite-v2", "Voice-first personal site", true],
     ["GB", "ghat-batteries", "Pumped-storage data story", true],
     ["VT", "vtbm", "Bird-count event site", true],
     ["LH", "learning-hub", "60-day plan tracker", true],
-    ["PS", "personal-site", "sankettambare.in", false],
+    ["PS", "personal-site", "sankettambare.in, React + Vite on Cloudflare Pages", false],
     ["CMS", "cms-site-planner", "Claude Code plugin for planning CMS sites", false],
     ["D01", "daredavil01", "Profile repo and Day Island homepage", false],
     ["RS", "reelsmoth", "Remotion video studio", false],
@@ -457,7 +479,10 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
     ["DQ", "the-divident-question", "Youth dividend data story", false],
     ["VC", "visiting-card", "3D visiting card", false],
     ["BK", "brand-kit", "Brand kit and prompt engine", false],
-    ["MF", "museum-of-failures", "Civic museum site", false]
+    ["MF", "museum-of-failures", "Civic museum site", false],
+    ["RB", "redrawing-bharat", "Civic data story, Astro + React islands + three.js (new)", true],
+    ["EW", "environment-watch", "Daily open data on environmental clearances (new)", false],
+    ["PV3", "portfolio-v3", "Portfolio redesign, React + Vite + three.js (new)", false]
   ];
 
   var PACKS = [
@@ -475,7 +500,7 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
               "Quotes move by script and are looked up by fragment, never retyped."] },
     { id: "layout-css-a11y", name: "Layout, CSS, accessibility", tier: "Core", n: 19,
       when: "Changing layout, CSS, fonts, colour, motion or accessibility.",
-      repos: "45D ATF E20 LCC MF PS PW2 RF TLWR VC VT YF",
+      repos: "ATF E20 LCC LH MF PS PV3 RB RF TLWR VC VT YF",
       rules: ["Look at every screen at 375 px and desktop; compare scrollWidth with the viewport.",
               "Nothing a script fills in may appear after the first paint.",
               "A design colour is a proposal until the contrast check agrees."] },
@@ -503,27 +528,27 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
       rules: ["Never spread a database row into a JSON response; list the fields by hand.",
               "Errors are verbose inside the gate and opaque at the gate.",
               "Request logs are a data store."] },
-    { id: "lessons-loop", name: "Docs and the lessons loop", tier: "Core", n: 12,
+    { id: "lessons-loop", name: "Docs and the lessons loop", tier: "Core", n: 15,
       when: "Writing docs, changelogs, status files or learnings.",
       repos: "45D ATF D01 DQ PS RS YF",
       rules: ["Cutting a release adds a heading; it never renames the last one.",
               "A lesson records its trigger; a rule lives in CLAUDE.md; promote it when it hardens.",
               "Write entries when surprised, corrected or slowed down, not on a schedule."] },
-    { id: "stack-cloudflare", name: "Cloudflare Workers and Pages", tier: "Stack", n: 11,
+    { id: "stack-cloudflare", name: "Cloudflare Workers and Pages", tier: "Stack", n: 22,
       when: "Deploying to Cloudflare Workers or Pages.",
-      repos: "LCC PS VC",
+      repos: "EW LCC LH PS RF",
       rules: ["Workers Free allows 10 ms CPU and 50 subrequests; local dev enforces neither.",
               "On Pages a missing static file returns the app shell as 200, not a 404.",
               "Run wrangler whoami before any deploy."] },
-    { id: "stack-supabase", name: "Supabase and PostgREST", tier: "Stack", n: 12,
+    { id: "stack-supabase", name: "Supabase and PostgREST", tier: "Stack", n: 19,
       when: "Using Supabase, Postgres or PostgREST.",
-      repos: "LH PS PW2 YF",
+      repos: "LH PS PV3 PW2 RF YF",
       rules: ["Run supabase migration list before every push; repair hand-applied migrations at once.",
               "PostgREST returns at most 1,000 rows per request.",
               "Revoking from anon and authenticated still leaves PUBLIC able to execute."] },
-    { id: "stack-d1", name: "Cloudflare D1", tier: "Stack", n: 12,
+    { id: "stack-d1", name: "Cloudflare D1", tier: "Stack", n: 5,
       when: "Using Cloudflare D1.",
-      repos: "LCC",
+      repos: "",
       rules: ["A CHECK that evaluates to NULL passes; write date checks as date(x) IS x.",
               "wrangler d1 execute --command silently ran only one statement.",
               "Claim work atomically: INSERT … SELECT … ON CONFLICT DO NOTHING RETURNING."] },
@@ -556,26 +581,56 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
       repos: "45D DQ GB MF PW2 RF TLWR",
       rules: ["Completeness is not a feature; build the question the reader came with.",
               "When the metaphor can't be completed, change the mapping.",
-              "Stills before motion: four PNGs take a minute, a render twenty."] }
+              "Stills before motion: four PNGs take a minute, a render twenty."] },
+    { id: "seo", name: "SEO, crawlers and URLs", tier: "Domain", n: 11,
+      when: "Changing titles, slugs, sitemaps, robots.txt or structured data.",
+      repos: "D01 LCC LH PS RF",
+      rules: ["Google's AI features need no special markup; FAQ rich results are gone.",
+              "A link that adds a filter value is an endless crawl space.",
+              "A published URL is an interface: rename the title, never the path."] },
+    { id: "fetching", name: "Fetching from third parties", tier: "Domain", n: 12,
+      when: "A script, Worker or agent fetches someone else's data.",
+      repos: "EW GB PS RB VT",
+      rules: ["Blocked is not broken: confirm with a browser or the API before removing a link.",
+              "Check content type and schema on every fetch; portals report errors as 200.",
+              "Supply a missing intermediate certificate; never disable verification."] },
+    { id: "agent-workflows", name: "Designing work for agents", tier: "Core", n: 10,
+      when: "Shaping pipelines, reviews or scheduled work that an agent runs.",
+      repos: "RB RS",
+      rules: ["Let the agent write data; scripts own layout, timing and numbers.",
+              "Validators block on save and print the exact fix.",
+              "A skill may not load: must-hold rules live in CLAUDE.md and a hook."] }
   ];
 
   var TRAPS = [
-    ["Overflow only visible at phone width", "RF (3 bugs), LCC (4 screens)", 7, "A 375 px pass on every screen, comparing scrollWidth with the viewport."],
-    ["Shell heredocs break generated edit scripts", "LCC phases 7, 13, 15, 16, 18", 5, "Write the script with the Write tool and run it from a file."],
-    ["Layout shift from content revealed by script", "ATF/45D, LCC ×2, E20", 4, "Decide state in an inline head script, before first paint."],
+    ["Overflow only visible at phone width", "RF ×5, LCC ×4", 9, "A 375 px pass on every screen comparing scrollWidth with the viewport; element rectangles if the root has overflow-x: clip."],
+    ["npm 11 lockfile fails npm ci on Cloudflare's npm 10", "YF ×2, LH, RF ×3", 6, "npx npm@10.9.2 install, then prove every lockfile change with npx npm@10.9.2 ci --dry-run."],
+    ["Shell heredocs break generated edit scripts", "LCC ×6", 6, "Write the script with the Write tool and run it from a file; change regexes with the Edit tool."],
+    ["Stylesheet or class order decides which rule wins", "ATF ×2, RF ×3, VT", 6, "One import point and equal specificity; unlayered third-party CSS beats every @layer; grep a name before reusing it."],
+    ["A health check, gate or test passes without testing anything", "YF ×2, E20, LCC, 45D, RF", 6, "Give it a positive control; break it in a way that still builds, and read how many tests ran."],
+    ["Layout shift from script-revealed or late content", "ATF/45D, LCC ×2, E20, PS", 5, "Decide state before first paint; reserve each async slot's size; font-display: optional."],
+    ["Browser tests time out or race once pages get heavier", "LCC ×3, 45D, ATF", 5, "Give loop-over-everything tests their own timeout; wait for the page's own load signal."],
+    ["A capped list read as complete", "PW2, LH, VT, LCC", 4, "Page in parallel, compare each response's length with the maximum, and show the cap."],
+    ["A third-party host blocks cloud requests and looks broken", "E20, GB, VT, PS", 4, "Confirm with a browser or the API before removing a link; give every feed a fallback."],
+    ["A search snippet or secondary table taken for the document", "E20, VT, GB, RB", 4, "Read the source file itself before marking a value documented; cite the primary text."],
     ["Design export is a bundle that has to be decoded", "TLWR, ATF, 45D, MF", 4, "Find the long lines, decode them, then read the spec."],
-    ["A health check or gate passes without testing anything", "YF ×2, E20, LCC", 4, "Give it a positive control; point it at a broken configuration."],
-    ["npm 11 lockfile fails npm ci on Cloudflare's npm 10", "YF ×2, LH", 3, "npx npm@10.9.2 install, then prove it with npx npm@10.9.2 ci --dry-run."],
+    ["Worker types merge into the DOM's Element", "LCC, RF ×3", 4, "Keep Worker code in its own tsconfig; browser code uses HTMLElement and appendChild."],
+    ["A failed query, timeout or vanished field shown as empty or zero", "PS, RF, VT", 3, "Show an error state, keep the last known value, and never write .catch(() => [])."],
+    ["Model API fails on the first live calls", "YF, PS, RF", 3, "Model id in config; test every rung of the ladder against the real API; quota before launch."],
+    ["Unused font bytes dominate LCP", "LCC, E20, PS", 3, "Self-host, subset icon fonts too, and preload only the styles in use."],
     ["CRLF or encoding rewrites break a derived-text test", "LCC phases 9, 14, 18", 3, "Keep line endings; run Python with -X utf8."],
-    ["Stylesheet or class order decides which rule wins", "ATF, RF, VT", 3, "Import every stylesheet from one place; keep overrides at equal specificity."],
     ["DesignSync can't run without an interactive login", "LH, DQ, TLWR", 3, "Unattended sessions work from exported files in the repo."],
     ["Rebuilding dist/ under a running preview breaks it", "LCC phases 3 and 11", 2, "Stop the server before rebuilding what it serves."],
     ["A UTC date shows the wrong day in India", "45D, VT", 2, "Compute in the reader's zone and mock the clock in tests."],
     ["TypeScript 7 too new for the Astro toolchain", "YF, LCC", 2, "Read peerDependencies before pinning."],
+    ["astro check stays green over code it is not checking", "YF, RF", 2, "Prove the binding with a deliberate type error."],
     ["pkill -f kills its own shell", "TLWR, ATF", 2, "pkill -f \"[v]ite\" so the pattern can't match itself."],
-    ["PostgREST caps responses at 1,000 rows", "PW2, LH", 2, "Page the requests, in parallel."],
-    ["PGRST205 when the app is ahead of its migration", "YF, LH", 2, "supabase migration list before every push; name the migration in the error."],
-    ["Hand-applied migrations drift from recorded history", "YF (0004–0005, then 0006–0008)", 2, "Run supabase migration repair straight after applying by hand."]
+    ["A 200 that is not the page", "VC, RF", 2, "Check the content (type, name, date), not the status code."],
+    ["Cloudflare and the trailing slash", "LH, LCC", 2, "Decide the policy; request each URL with and without the slash and read the status."],
+    ["PostgREST PGRST205 when the app is ahead of its migration", "YF, LH", 2, "supabase migration list before every push; name the migration in the error."],
+    ["Hand-applied migrations drift from recorded history", "YF (0004–0005, then 0006–0008)", 2, "Run supabase migration repair straight after applying by hand."],
+    ["CLAUDE.md and AGENTS.md drift apart", "D01, PS", 2, "Keep one source file; generate or symlink the other, with a test that they match."],
+    ["A model answers in the wrong language or script", "PW2, PS", 2, "Spell out both branches of a language rule; check the script of sampled answers."]
   ];
 
   var CHECKS = [
@@ -589,7 +644,8 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
     "New browser tests repeated (--repeat-each=3) before they are trusted.",
     "git status read before staging; no stray directories; nothing restored with git checkout.",
     "Changelog, status and every index updated in the same commit.",
-    "Asked whether anything surprised, corrected or slowed you down, and wrote the entry."
+    "Asked whether anything surprised, corrected or slowed you down, and wrote the entry.",
+    "Every failure path seen to show an error state, never empty data or 0; AI and third-party paths tried against the real service."
   ];
 
   var state = { pack: "verification", repo: null, tier: "all" };
@@ -737,3 +793,5 @@ ln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-le
   }
 })();
 </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # AI features
 
-Three repos call language models (YF, PS, PW2). Each concluded that the model is
-the least reliable layer and code must hold the rules.
+Five repos call language models (YF, PS, PW2, RF, EW). Each concluded that the
+model is the least reliable layer and code must hold the rules.
 
 Tags: `ai`
 

@@ -1,259 +1,458 @@
 ---
 import Base from "../layouts/Base.astro";
 import {
-  REPO_URL, VERSION, stats, traps, coreRules, checklist, rulePacks, harvestFindings,
-  why, sessionStart, harvestDate, inline, description,
+  REPO_URL, VERSION, stats, traps, coreRules, checklist, rulePacks, harvestFindings, why,
+  harvestDate, inline, repos, tasks, stacks, corePacks, trapTimes, totalPaid,
 } from "../lib/data";
 
 const base = import.meta.env.BASE_URL;
-const maxTimes = Math.max(...traps.map((t) => t.times));
-const front = traps.slice(0, 3);
 const pad = (n: number) => String(n).padStart(2, "0");
+const strip = (s: string) => s.replace(/`/g, "");
 const cloneCmd = `git clone ${REPO_URL} ~/code/claude-learnings`;
-const installA = `${cloneCmd}\nmkdir -p ~/.claude/skills\nln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-learnings`;
-const installB = `claude --plugin-dir ~/code/claude-learnings`;
-const installC = `node skills/claude-learnings/scripts/harvest.mjs \\\n  --since 2026-12-18 ~/code/*`;
-const title = `claude-learnings · every rule was paid for once`;
-const metaDesc = `A Claude Code skill that carries what ${stats.repos} repositories learned the hard way into every new session: ${stats.coreRules} core rules, ${stats.traps} traps paid for twice and ${stats.packs} packs.`;
+const installs = [
+  { id: "skill", label: "Personal skill", note: "Every session on this machine. git pull updates it.",
+    cmd: `${cloneCmd}\nmkdir -p ~/.claude/skills\nln -s ~/code/claude-learnings/skills/claude-learnings ~/.claude/skills/claude-learnings` },
+  { id: "plugin", label: "One session", note: "Loads the skill as a plugin without installing anything.",
+    cmd: `claude --plugin-dir ~/code/claude-learnings` },
+  { id: "harvest", label: "Harvest", note: "Collect your own repos' entries, grouped by tag, with promotion candidates flagged.",
+    cmd: `node skills/claude-learnings/scripts/harvest.mjs \\\n  --since 2026-12-18 ~/code/*` },
+];
+
+// Constellation geometry (computed at build).
+const S = 820, C = S / 2, RR = 330, PR = 165;
+const ang = (i: number, n: number) => (i / n) * Math.PI * 2 - Math.PI / 2;
+const repoNodes = repos.map((r, i) => {
+  const a = ang(i, repos.length);
+  return { ...r, x: C + RR * Math.cos(a), y: C + RR * Math.sin(a), lx: C + (RR + 22) * Math.cos(a), ly: C + (RR + 22) * Math.sin(a), anchor: Math.cos(a) > 0.2 ? "start" : Math.cos(a) < -0.2 ? "end" : "middle" };
+});
+const packNodes = rulePacks.map((p, i) => {
+  const a = ang(i, rulePacks.length) + 0.12;
+  return { ...p, x: C + PR * Math.cos(a), y: C + PR * Math.sin(a), rad: 5 + Math.sqrt(p.rules) * 1.6 };
+});
+const links = packNodes.flatMap((p) =>
+  p.codes.map((code) => {
+    const r = repoNodes.find((n) => n.code === code);
+    if (!r) return null;
+    const cx = C + ((r.x + p.x) / 2 - C) * 0.35, cy = C + ((r.y + p.y) / 2 - C) * 0.35;
+    return { d: `M${r.x.toFixed(1)} ${r.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`, repo: code, pack: p.slug };
+  }).filter(Boolean),
+) as { d: string; repo: string; pack: string }[];
+const shortName = (slug: string) => slug.replace("stack-", "").replace("-and-", "&").replace("layout-css-a11y", "layout").replace("agent-environment", "agent-env").replace("agent-workflows", "agents").replace("data&sources", "data").replace("dates&languages", "dates").replace("privacy-security", "privacy").replace("lessons-loop", "loop").replace("design-handoffs", "design").replace("verification", "verify").replace("collaboration", "collab").replace("dependencies", "deps").replace("ai-features", "ai");
+
+const model = {
+  tasks,
+  stacks: stacks.map((s) => ({ id: s.id, packs: s.packs, traps: s.traps })),
+  core: corePacks,
+  trapTimes,
+  checks: checklist.length,
+  repos: repos.map((r) => ({ code: r.code, repo: r.repo, what: r.what, packs: rulePacks.filter((p) => p.codes.includes(r.code)).map((p) => p.title) })),
+  packs: rulePacks.map((p) => ({ slug: p.slug, title: p.title, rules: p.rules, tier: p.tier, codes: p.codes })),
+  base,
+};
+const modelJson = JSON.stringify(model).replace(/</g, "\\u003c");
+const metaDesc = `A Claude Code skill that carries what ${stats.repos} repositories learned the hard way into every session: ${stats.coreRules} core rules, ${stats.traps} traps paid for twice, ${stats.packs} packs.`;
 ---
-<Base title={title} description={metaDesc} current="home">
+<Base title="claude-learnings · every rule was paid for once" description={metaDesc} current="home">
+  <!-- HERO: the printer prints every trap ever paid for -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
       <div>
-        <p class="kicker"><b>Claude Code skill</b><span>v{VERSION}</span><span>{stats.repos} repositories</span><span>harvested {harvestDate}</span></p>
-        <h1 id="hero-title">Every rule here was paid for once. <em>{traps.length} were paid for twice.</em></h1>
+        <p class="kicker"><span class="live">v{VERSION}</span><span>{stats.repos} repos audited</span><span>{harvestDate}</span></p>
+        <h1 id="hero-title">Stop paying for the <span class="strike">same</span> bug <span class="hl">twice.</span></h1>
         <p class="lede">
-          claude-learnings carries what {stats.repos} repositories learned the hard way into every new Claude Code session,
-          so a bug fixed in one repo is not paid for again in the next.
+          claude-learnings is a Claude Code skill built from <b>~{stats.entries} lessons</b> that {stats.repos} real projects paid for.
+          It reads the receipts before you write a line, so a fix found in one repo is never bought again in the next.
         </p>
         <div class="cta">
-          <a class="btn btn-primary" href="#install">Install the skill</a>
-          <a class="btn btn-ghost" href={`${base}lessons/`}>Browse {stats.lessonsSince} new lessons</a>
+          <a class="btn btn-primary" href="#simulator">Run a session <span class="arrow">→</span></a>
+          <a class="btn" href="#stack">Get your bill</a>
         </div>
         <div class="install-line">
+          <span class="p" aria-hidden="true">$</span>
           <code id="hero-cmd" tabindex="0" aria-label="Clone command">{cloneCmd}</code>
           <button class="copy" type="button" data-copy="hero-cmd">Copy</button>
         </div>
       </div>
-      <div class="receipts" role="img" aria-label={`The three most repeated traps: ${front.map((t) => `${t.trap}, ${t.times} times`).join("; ")}.`}>
-        {[...front].reverse().map((t) => (
-          <div class="receipt" aria-hidden="true">
-            <div class="r-head"><span>TRAP #{pad(traps.indexOf(t) + 1)}</span><span>claude-learnings</span></div>
-            <p class="r-title" set:html={inline(t.trap)} />
-            <div class="r-row"><span>Seen in</span><span>{t.seen}</span></div>
-            <div class="r-row"><span>Times paid</span><span>×{t.times}</span></div>
-            <p class="r-fix" set:html={`Fix: ${inline(t.fix.split(";")[0])}`} />
-            <span class="stamp">Paid ×{t.times}</span>
+      <div class="printer" role="img" aria-label={`A receipt printer printing all ${traps.length} traps already paid for twice, ${totalPaid} payments in total.`}>
+        <div class="printer-body" aria-hidden="true"><span>BUG TAX OFFICE</span><span class="led"></span></div>
+        <div class="slot" aria-hidden="true">
+          <div class="roll">
+            <p class="center big">claude-learnings</p>
+            <p class="center">RECEIPT OF PAID MISTAKES</p>
+            <p class="center">{harvestDate} · v{VERSION}</p>
+            <hr />
+            {traps.map((t, i) => (
+              <div class="line"><span>{pad(i + 1)} {strip(t.trap)}</span><span>×{t.times}</span></div>
+            ))}
+            <hr />
+            <div class="line total"><span>TRAPS</span><span>{traps.length}</span></div>
+            <div class="line total"><span>TIMES PAID</span><span>{totalPaid}</span></div>
+            <div class="line"><span>BALANCE DUE (with skill)</span><span>0</span></div>
+            <hr />
+            <p class="center">no refunds · lessons are non-transferable<br />unless you install the skill</p>
+            <p class="center"><span class="stampmark">PAID</span></p>
           </div>
-        ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="stats" aria-label="The skill in numbers">
-    <div class="wrap">
-      <ul>
-        <li><b>{stats.repos}</b><span>repositories read, read-only</span></li>
-        <li><b>~{stats.entries}</b><span>recorded lessons behind the rules</span></li>
-        <li><b>{stats.packs}</b><span>rule packs, loaded only when they apply</span></li>
-        <li><b>{stats.coreRules}</b><span>core rules in every session</span></li>
-        <li><b>{stats.traps}</b><span>traps already paid for twice</span></li>
-      </ul>
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {[0, 1].map(() => repos.map((r) => <span><b>{r.code}</b>{r.repo}</span>))}
     </div>
-  </section>
+  </div>
 
+  <!-- WHY -->
   <section class="section" id="why" aria-labelledby="why-title">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="label">Why it exists</span>
-        <h2 id="why-title">Fixes stayed in the repo where they were found</h2>
-        <p>Each project kept honest notes. The next project never read them, so the same bugs were paid for again.</p>
+      <div class="sec-head reveal">
+        <span class="label"><i>01</i>Why it exists</span>
+        <h2 id="why-title">Every project kept honest notes. The next one never read them.</h2>
       </div>
-      <div class="grid findings">
+      <div class="findings">
         {why.map((w) => (
-          <div class="finding">
-            <h3 set:html={inline(w.lead)} />
-            {w.rest && <p set:html={inline(w.rest)} />}
-          </div>
+          <div class="finding reveal"><h3 set:html={inline(w.lead)} />{w.rest && <p set:html={inline(w.rest)} />}</div>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section alt" id="how" aria-labelledby="how-title">
+  <!-- SIMULATOR -->
+  <section class="section ink" id="simulator" aria-labelledby="sim-title">
     <div class="wrap">
       <div class="sec-head">
-        <span class="label">How a session uses it</span>
-        <h2 id="how-title">Start, work, check, record</h2>
-        <p>Claude loads the skill when the task matches. The repo's own CLAUDE.md always wins; the skill wins over habit.</p>
+        <span class="label"><i>02</i>Session simulator</span>
+        <h2 id="sim-title">Pick a task. Watch what the skill reads before Claude writes.</h2>
+        <p>Each task below is a row of the skill's own "where to read what" table. The replay shows the pack it loads, the first rules it applies and the traps already paid for on that path.</p>
       </div>
-      <div class="grid steps">
-        <div class="step"><h3>Read before writing</h3><p>The repo's <code>CLAUDE.md</code> and learnings file, then <code>git status</code> for another session's files. {sessionStart.length} steps in all.</p></div>
-        <div class="step"><h3>Load the matching pack</h3><p>Touching the lockfile loads dependencies; deploying to Pages loads Cloudflare. A stack the repo does not use contributes no rules.</p></div>
-        <div class="step"><h3>Run the checklist</h3><p>{checklist.length} checks before calling anything done: deploy runtime, a guard seen to fail, 375 px in both themes, error states, derived numbers.</p></div>
-        <div class="step"><h3>Record what surprised you</h3><p>Write an entry when surprised, corrected or slowed down, not on a schedule. Scheduled entries are the thin ones.</p></div>
-      </div>
-      <div class="ladder" aria-label="How a lesson is promoted">
-        <div class="rung"><code>LEARNINGS.md</code><p>A repo entry records the trigger, with a number.</p></div>
-        <div class="rung"><code>CLAUDE.md</code><p>It becomes a repo rule when it recurs, written into the step that creates the bad state.</p></div>
-        <div class="rung"><code>claude-learnings</code><p>It joins the skill when it would help a different repo.</p></div>
+      <div class="sim">
+        <div class="tasklist" role="group" aria-label="Tasks">
+          {tasks.map((t, i) => (
+            <button class="task" type="button" data-task={i} aria-pressed={i === 0 ? "true" : "false"}>
+              {t.when}<small>{t.slug}.md · {t.rules} rules{t.traps.length ? ` · ${t.traps.length} traps` : ""}</small>
+            </button>
+          ))}
+        </div>
+        <div class="terminal">
+          <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>claude — ~/code/your-repo</span></div>
+          <div class="term-out" id="term" aria-live="polite" tabindex="0" aria-label="Session replay">
+            <span class="cmd">$ claude</span>{"\n"}<span class="dim">Choose a task to replay a session.</span>{"\n"}<span class="cursor"></span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="rules" aria-labelledby="rules-title">
+  <!-- STACK INVOICE -->
+  <section class="section" id="stack" aria-labelledby="stack-title">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="label">Core rules</span>
-        <h2 id="rules-title">{stats.coreRules} rules carried into every session</h2>
-        <p>Each one cites the repos that paid for it, so the evidence can be traced back to the source ledger.</p>
+      <div class="sec-head reveal">
+        <span class="label"><i>03</i>Your bill</span>
+        <h2 id="stack-title">Tell us your stack. We'll itemise what other repos already paid for it.</h2>
       </div>
-      <ol class="grid rules" style="list-style:none;margin:0;padding:0">
+      <div class="builder">
+        <div>
+          <h3>What are you building with?</h3>
+          <div class="chips" role="group" aria-label="Your stack">
+            {stacks.map((s) => <button class="chip" type="button" data-stack={s.id} aria-pressed="false">{s.label}</button>)}
+          </div>
+          <p class="hint">Core packs ({corePacks.length}) load in every repo. Each choice adds its pack and the traps already paid for on it. Nothing is stored or sent.</p>
+        </div>
+        <div class="invoice" id="invoice" aria-live="polite">
+          <h3>Invoice</h3>
+          <p class="meta">claude-learnings · bug tax office · {harvestDate}</p>
+          <div id="invoice-body"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSTELLATION -->
+  <section class="section alt" id="map" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="label"><i>04</i>Where the lessons came from</span>
+        <h2 id="map-title">{stats.repos} repositories, {stats.packs} packs, every line a lesson.</h2>
+        <p>Outer ring: the repos that paid. Inner ring: the packs they paid into, sized by rule count. Hover or focus any node.</p>
+      </div>
+      <div class="constellation" id="constellation">
+        <svg viewBox={`0 0 ${S} ${S}`} role="group" aria-label="Repositories connected to the packs they contributed to">
+          <g>{links.map((l) => <path class="c-link" d={l.d} data-repo={l.repo} data-pack={l.pack} />)}</g>
+          {repoNodes.map((r) => (
+            <g class="c-node repo" data-repo={r.code} tabindex="0" role="button" aria-label={`${r.code}, ${r.repo}`}>
+              <circle class="hit" cx={r.x} cy={r.y} r="20" />
+              <circle cx={r.x} cy={r.y} r="7" />
+              <text x={r.lx} y={r.ly + 4} text-anchor={r.anchor}>{r.code}</text>
+            </g>
+          ))}
+          {packNodes.map((p) => (
+            <g class="c-node pack" data-pack={p.slug} tabindex="0" role="button" aria-label={`${p.title}, ${p.rules} rules`}>
+              <circle class="hit" cx={p.x} cy={p.y} r={Math.max(20, p.rad + 6)} />
+              <circle cx={p.x} cy={p.y} r={p.rad} />
+              <text x={p.x} y={p.y - p.rad - 6} text-anchor="middle">{shortName(p.slug)}</text>
+            </g>
+          ))}
+        </svg>
+        <div class="c-panel" id="c-panel" aria-live="polite">
+          <h3>Pick a node</h3>
+          <p>Every repo is a project that recorded what went wrong. Every pack is a theme the skill loads only when the task needs it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAPS WALL -->
+  <section class="section" id="traps" aria-labelledby="traps-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="label"><i>05</i>The wall of receipts</span>
+        <h2 id="traps-title">{traps.length} traps, paid for {totalPaid} times.</h2>
+        <p>The same failure, bought again in another repo or later in the same one. Flip a receipt for the fix the skill now carries.</p>
+      </div>
+      <div class="wall-tools">
+        <button class="chip" type="button" id="sort-paid" aria-pressed="true">Most paid</button>
+        <button class="chip" type="button" id="sort-az" aria-pressed="false">A to Z</button>
+        <button class="chip" type="button" id="flip-all" aria-pressed="false">Show all fixes</button>
+        <span class="count">{totalPaid} payments</span>
+      </div>
+      <div class="wall" id="wall">
+        {traps.map((t, i) => (
+          <button class="flip" type="button" aria-pressed="false" data-times={t.times} data-name={strip(t.trap).toLowerCase()} aria-label={`${strip(t.trap)}. Paid ${t.times} times. Show the fix.`}>
+            <span class="faces">
+              <span class="face front">
+                <span class="n"><span>#{pad(i + 1)}</span><span>receipt</span></span>
+                <h3 set:html={inline(t.trap)} />
+                <span class="paid">PAID ×{t.times}</span>
+                <span class="seen">{t.seen}</span>
+              </span>
+              <span class="face back">
+                <b>THE FIX</b>
+                <p set:html={inline(t.fix)} />
+                <span class="tap">tap to flip back</span>
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE RULES -->
+  <section class="section alt" id="rules" aria-labelledby="rules-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="label"><i>06</i>Core rules</span>
+        <h2 id="rules-title">{stats.coreRules} rules that ride along in every session.</h2>
+        <p>Each one names the repos that paid for it, so the evidence traces back to the source ledger.</p>
+      </div>
+      <ol class="rules">
         {coreRules.map((r, i) => (
-          <li class="rule">
-            <span class="n">{pad(i + 1)}</span>
-            <h3 set:html={inline(r.lead)} />
-            {r.rest && <p set:html={inline(r.rest)} />}
-            {r.codes.length > 0 && <div class="codes">{r.codes.map((c) => <span class="code-chip">{c}</span>)}</div>}
+          <li class="rule reveal">
+            <span class="n" aria-hidden="true">{pad(i + 1)}</span>
+            <div>
+              <h3 set:html={inline(r.lead)} />
+              {r.rest && <p set:html={inline(r.rest)} />}
+              {r.codes.length > 0 && <div class="codes">{r.codes.map((c) => <span class="code-chip">{c}</span>)}</div>}
+            </div>
           </li>
         ))}
       </ol>
     </div>
   </section>
 
-  <section class="section alt" id="traps" aria-labelledby="traps-title">
+  <!-- WHAT'S NEW -->
+  <section class="section" id="new" aria-labelledby="new-title">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="label">The strongest evidence</span>
-        <h2 id="traps-title">{traps.length} traps already paid for twice</h2>
-        <p>The same failure, paid for again in another repo or later in the same one. Open a trap to see the fix the skill now carries.</p>
+      <div class="sec-head reveal">
+        <span class="label"><i>07</i>Audit {VERSION}</span>
+        <h2 id="new-title">The December audit found {stats.lessonsSince} more lessons.</h2>
       </div>
-      <div class="traps">
-        {traps.map((t) => (
-          <details class="trap">
-            <summary>
-              <span class="t-title" set:html={inline(t.trap)} />
-              <span class="t-seen">{t.seen}</span>
-              <span class="t-count">
-                <span class="bar" aria-hidden="true"><i style={`width:${(t.times / maxTimes) * 100}%`}></i></span>
-                <span class="times">×{t.times}</span>
-              </span>
-            </summary>
-            <p class="t-fix"><b>Fix</b><span set:html={inline(t.fix)} /></p>
-          </details>
-        ))}
+      <div class="findings">
+        {harvestFindings.map((f) => <div class="finding reveal"><h3 set:html={inline(f.lead)} /><p set:html={inline(f.rest)} /></div>)}
+      </div>
+      <div class="cta" style="margin-top:40px">
+        <a class="btn btn-primary" href={`${base}lessons/`}>Read all {stats.lessonsSince} lessons <span class="arrow">→</span></a>
+        <a class="btn" href={`${base}packs/`}>Browse {stats.packs} packs</a>
       </div>
     </div>
   </section>
 
-  <section class="section" id="packs" aria-labelledby="packs-title">
+  <!-- PRE-FLIGHT -->
+  <section class="section alt" id="checklist" aria-labelledby="check-title">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="label">Reference packs</span>
-        <h2 id="packs-title">{stats.packs} packs, loaded only when they apply</h2>
-        <p>Core packs apply anywhere. Stack packs load only for Cloudflare, Supabase, D1 or Astro. Domain packs cover languages, design handoffs, AI, stories, SEO and fetching.</p>
-      </div>
-      <div class="grid packs">
-        {rulePacks.map((p) => (
-          <a class="pack" href={`${base}packs/${p.slug}/`}>
-            <span class="p-top"><span class="tier">{p.tier}</span><span>{p.rules} rules</span></span>
-            <h3>{p.title}</h3>
-            <p set:html={inline(p.when || p.intro)} />
-            {p.isNew ? <span class="new">New in 0.2.0</span> : p.added > 0 ? <span class="new">+{p.added} in 0.2.0</span> : null}
-          </a>
-        ))}
-      </div>
-      <p style="margin-top:28px"><a href={`${base}packs/`}>See which repo contributed to each pack →</a></p>
-    </div>
-  </section>
-
-  <section class="section alt" id="new" aria-labelledby="new-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="label">New in {VERSION}</span>
-        <h2 id="new-title">The December harvest: {stats.lessonsSince} more lessons</h2>
-        <p>Six weeks after the first ledger, the same repos and three new ones were read again. This is what changed.</p>
-      </div>
-      <div class="grid findings">
-        {harvestFindings.map((f) => (
-          <div class="finding">
-            <h3 set:html={inline(f.lead)} />
-            <p set:html={inline(f.rest)} />
-          </div>
-        ))}
-      </div>
-      <div class="cta" style="margin-top:40px"><a class="btn btn-primary" href={`${base}lessons/`}>Browse all {stats.lessonsSince} lessons</a></div>
-    </div>
-  </section>
-
-  <section class="section" id="checklist" aria-labelledby="check-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="label">Try it</span>
-        <h2 id="check-title">Before you call it done</h2>
-        <p>The checklist from the skill. Tick what holds for the change in front of you; ticks stay in this browser only.</p>
+      <div class="sec-head reveal">
+        <span class="label"><i>08</i>Pre-flight</span>
+        <h2 id="check-title">Before you call it done.</h2>
+        <p>The skill's own checklist. Tick what holds for the change in front of you. Ticks stay in this browser.</p>
       </div>
       <div class="check-layout">
         <ul class="checklist" id="checks">
-          {checklist.map((c, i) => (
-            <li><label for={`chk-${i}`}><input type="checkbox" id={`chk-${i}`} /><span set:html={inline(c)} /></label></li>
-          ))}
+          {checklist.map((c, i) => <li><label for={`chk-${i}`}><input type="checkbox" id={`chk-${i}`} /><span set:html={inline(c)} /></label></li>)}
         </ul>
-        <div class="meter" aria-live="polite">
+        <div class="meter" id="meter" aria-live="polite">
+          <svg class="ring" viewBox="0 0 180 180" aria-hidden="true"><circle class="bgc" cx="90" cy="90" r="76" /><circle class="fg" id="ring" cx="90" cy="90" r="76" stroke-dasharray="477.5" stroke-dashoffset="477.5" /></svg>
           <b id="meter-n">0/{checklist.length}</b>
-          <div class="track"><i id="meter-bar"></i></div>
           <p id="meter-msg">Nothing checked yet.</p>
           <button class="copy" type="button" id="reset">Clear ticks</button>
+          <div class="done-stamp" aria-hidden="true"><span>PAID IN FULL</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section alt" id="install" aria-labelledby="install-title">
+  <!-- INSTALL -->
+  <section class="section ink" id="install" aria-labelledby="install-title">
     <div class="wrap">
       <div class="sec-head">
-        <span class="label">Get it</span>
-        <h2 id="install-title">Install in a minute</h2>
-        <p>Needs Claude Code. The harvest script needs Node 18 or later. No other dependencies.</p>
+        <span class="label"><i>09</i>Install</span>
+        <h2 id="install-title">Sixty seconds. No dependencies.</h2>
+        <p>Needs Claude Code. The harvest script needs Node 18 or later.</p>
       </div>
-      <div class="grid install">
-        <div class="cmd">
-          <h3>Personal skill</h3>
-          <p>Available in every Claude Code session on your machine. <code>git pull</code> updates it.</p>
-          <pre id="cmd-a" tabindex="0" aria-label="Personal skill commands">{installA}</pre>
-          <button class="copy" type="button" data-copy="cmd-a">Copy commands</button>
-        </div>
-        <div class="cmd">
-          <h3>Plugin for one session</h3>
-          <p>Loads the skill for a single session without installing anything.</p>
-          <pre id="cmd-b" tabindex="0" aria-label="Plugin command">{installB}</pre>
-          <button class="copy" type="button" data-copy="cmd-b">Copy command</button>
-        </div>
-        <div class="cmd">
-          <h3>Harvest your own lessons</h3>
-          <p>Collects shared-format entries from every repo, grouped by tag, and flags what is not yet promoted.</p>
-          <pre id="cmd-c" tabindex="0" aria-label="Harvest command">{installC}</pre>
-          <button class="copy" type="button" data-copy="cmd-c">Copy command</button>
-        </div>
+      <div class="tabs" role="tablist" aria-label="Install options">
+        {installs.map((o, i) => <button class="tab" type="button" role="tab" id={`tab-${o.id}`} aria-controls={`panel-${o.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{o.label}</button>)}
       </div>
-      <p class="muted" style="margin-top:28px;max-width:44em">{description}</p>
+      {installs.map((o, i) => (
+        <div class="install-term" role="tabpanel" id={`panel-${o.id}`} aria-labelledby={`tab-${o.id}`} hidden={i !== 0}>
+          <pre id={`cmd-${o.id}`} tabindex="0">{o.cmd}</pre>
+          <div class="foot"><span>{o.note}</span><button class="copy" type="button" data-copy={`cmd-${o.id}`}>Copy</button></div>
+        </div>
+      ))}
     </div>
   </section>
 
+  <script type="application/json" id="model" set:html={modelJson}></script>
   <script is:inline>
     {
-      document.querySelectorAll("[data-copy]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const text = document.getElementById(btn.dataset.copy)?.textContent || "";
-          const label = btn.textContent;
-          try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
-          catch (e) { btn.textContent = "Select and copy"; }
-          setTimeout(() => (btn.textContent = label), 1600);
-        });
-      });
+      const M = JSON.parse(document.getElementById("model").textContent);
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+      // Copy buttons
+      document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+        const text = document.getElementById(btn.dataset.copy)?.textContent || "";
+        const label = btn.textContent;
+        try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch (e) { btn.textContent = "Select and copy"; }
+        setTimeout(() => (btn.textContent = label), 1600);
+      }));
+
+      // Session simulator
+      const term = document.getElementById("term");
+      const taskBtns = [...document.querySelectorAll("[data-task]")];
+      let run = 0;
+      function script(t) {
+        const L = [
+          ["cmd", `$ claude "${t.when.toLowerCase()}"`],
+          ["dim", "  reading CLAUDE.md and the repo's learnings file…"],
+          ["ok", "● skill loaded: claude-learnings (SKILL.md, 10 core rules)"],
+          ["acc", `→ task matches: references/${t.slug}.md · ${t.rules} rules`],
+          ...t.headlines.map((h, i) => ["", `   ${i + 1}. ${h}`]),
+        ];
+        if (t.traps.length) {
+          L.push(["warn", `⚠ ${t.traps.length} trap${t.traps.length > 1 ? "s" : ""} already paid for on this path:`]);
+          t.traps.slice(0, 4).forEach((x) => L.push(["warn", `   × ${x.trap}  (paid ×${x.times})`], ["dim", `     fix: ${x.fix}`]));
+        } else L.push(["dim", "  no repeat traps recorded on this path yet"]);
+        L.push(["ok", `✓ before done: ${M.checks} checks queued`], ["dim", "  session end: did anything surprise you? write the entry."]);
+        return L;
+      }
+      function play(i) {
+        const id = ++run;
+        taskBtns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+        const lines = script(M.tasks[i]);
+        term.innerHTML = "";
+        let li = 0;
+        const step = () => {
+          if (id !== run) return;
+          if (li >= lines.length) { term.insertAdjacentHTML("beforeend", '<span class="cursor"></span>'); return; }
+          const [cls, txt] = lines[li++];
+          const span = document.createElement("span");
+          if (cls) span.className = cls;
+          term.appendChild(span); term.appendChild(document.createTextNode("\n"));
+          if (reduce) { span.textContent = txt; step(); return; }
+          let c = 0;
+          const tick = () => { if (id !== run) return; c += cls === "cmd" ? 2 : 6; span.textContent = txt.slice(0, c); term.scrollTop = term.scrollHeight; c < txt.length ? setTimeout(tick, 16) : setTimeout(step, 140); };
+          tick();
+        };
+        step();
+      }
+      taskBtns.forEach((b, i) => b.addEventListener("click", () => play(i)));
+      const simObs = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { simObs.disconnect(); play(0); } }, { threshold: 0.3 });
+      simObs.observe(term);
+
+      // Stack invoice
+      const chosen = new Set();
+      const body = document.getElementById("invoice-body");
+      function renderInvoice() {
+        const extra = M.stacks.filter((s) => chosen.has(s.id));
+        const packs = [...M.core.map((p) => ({ ...p, core: true })), ...extra.flatMap((s) => s.packs)];
+        const seen = new Set(); const uniq = packs.filter((p) => !seen.has(p.slug) && seen.add(p.slug));
+        const traps = [...new Set([...M.core.flatMap((p) => p.traps), ...extra.flatMap((s) => s.traps)])].sort((a, b) => M.trapTimes[b] - M.trapTimes[a]);
+        const rules = uniq.reduce((n, p) => n + p.rules, 0);
+        const paid = traps.reduce((n, t) => n + M.trapTimes[t], 0);
+        body.innerHTML =
+          `<hr><p class="sub">Packs loaded (${uniq.length})</p><ul>` +
+          uniq.map((p) => `<li class="row"><a href="${M.base}packs/${p.slug}/">${esc(p.title)}</a><span>${p.rules}</span></li>`).join("") +
+          `</ul><hr><p class="sub">Traps others already paid for (${traps.length})</p><ul>` +
+          traps.slice(0, 10).map((t) => `<li class="row trapline"><span>${esc(t)}</span><span>×${M.trapTimes[t]}</span></li>`).join("") +
+          (traps.length > 10 ? `<li class="row"><span>…and ${traps.length - 10} more</span><span></span></li>` : "") +
+          `</ul><hr><div class="row"><span>Rules carried for you</span><span>${rules}</span></div>` +
+          `<div class="row"><span>Mistakes already paid (by others)</span><span>${paid}</span></div><hr>` +
+          `<div class="row"><span class="sub" style="margin:0">Amount due</span><span class="due">0</span></div>`;
+      }
+      document.querySelectorAll("[data-stack]").forEach((b) => b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        on ? chosen.add(b.dataset.stack) : chosen.delete(b.dataset.stack);
+        renderInvoice();
+      }));
+      renderInvoice();
+
+      // Constellation
+      const con = document.getElementById("constellation");
+      const panel = document.getElementById("c-panel");
+      const links = [...con.querySelectorAll(".c-link")];
+      const nodes = [...con.querySelectorAll(".c-node")];
+      function focusNode(el) {
+        const repo = el.dataset.repo, pack = el.dataset.pack;
+        const on = links.filter((l) => (repo ? l.dataset.repo === repo : l.dataset.pack === pack));
+        links.forEach((l) => l.classList.toggle("on", on.includes(l)));
+        const lit = new Set(on.flatMap((l) => [l.dataset.repo, l.dataset.pack]));
+        nodes.forEach((n) => n.classList.toggle("on", n === el || lit.has(n.dataset.repo) || lit.has(n.dataset.pack)));
+        con.classList.add("active");
+        if (repo) {
+          const r = M.repos.find((x) => x.code === repo);
+          panel.innerHTML = `<p class="mono">${esc(r.code)}</p><h3>${esc(r.repo)}</h3><p>${esc(r.what)}</p><p><b>${r.packs.length}</b> packs carry its lessons</p><div class="tags">${r.packs.map((p) => `<span class="code-chip">${esc(p)}</span>`).join("")}</div>`;
+        } else {
+          const p = M.packs.find((x) => x.slug === pack);
+          panel.innerHTML = `<p class="mono">${esc(p.tier)} pack · ${p.rules} rules</p><h3>${esc(p.title)}</h3><p>Paid for by ${p.codes.length} repos.</p><div class="tags">${p.codes.map((c) => `<span class="code-chip">${esc(c)}</span>`).join("")}</div><p><a href="${M.base}packs/${p.slug}/">Read the pack →</a></p>`;
+        }
+      }
+      function clear() { con.classList.remove("active"); }
+      nodes.forEach((n) => {
+        n.addEventListener("mouseenter", () => focusNode(n));
+        n.addEventListener("focus", () => focusNode(n));
+        n.addEventListener("click", () => focusNode(n));
+        n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const p = n.dataset.pack; if (p) location.href = `${M.base}packs/${p}/`; } });
+      });
+      con.querySelector("svg").addEventListener("mouseleave", clear);
+
+      // Traps wall
+      const wall = document.getElementById("wall");
+      const cards = [...wall.children];
+      cards.forEach((c) => c.addEventListener("click", () => c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"))));
+      const sortPaid = document.getElementById("sort-paid"), sortAz = document.getElementById("sort-az"), flipAll = document.getElementById("flip-all");
+      function sortBy(az) {
+        sortPaid.setAttribute("aria-pressed", String(!az)); sortAz.setAttribute("aria-pressed", String(az));
+        [...cards].sort((a, b) => az ? a.dataset.name.localeCompare(b.dataset.name) : b.dataset.times - a.dataset.times).forEach((c) => wall.appendChild(c));
+      }
+      sortPaid.addEventListener("click", () => sortBy(false));
+      sortAz.addEventListener("click", () => sortBy(true));
+      flipAll.addEventListener("click", () => { const on = flipAll.getAttribute("aria-pressed") !== "true"; flipAll.setAttribute("aria-pressed", String(on)); cards.forEach((c) => c.setAttribute("aria-pressed", String(on))); });
+
+      // Pre-flight
       const KEY = "claude-learnings-site-checks";
       const boxes = [...document.querySelectorAll("#checks input")];
+      const ring = document.getElementById("ring"), meter = document.getElementById("meter");
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { saved = []; }
       boxes.forEach((b, i) => { b.checked = saved.includes(i); b.addEventListener("change", update); });
@@ -261,14 +460,23 @@ const metaDesc = `A Claude Code skill that carries what ${stats.repos} repositor
         const on = boxes.flatMap((b, i) => (b.checked ? [i] : []));
         try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {}
         document.getElementById("meter-n").textContent = `${on.length}/${boxes.length}`;
-        document.getElementById("meter-bar").style.width = `${(on.length / boxes.length) * 100}%`;
-        document.getElementById("meter-msg").textContent =
-          on.length === 0 ? "Nothing checked yet."
-          : on.length === boxes.length ? "Done. Now commit at a rollback boundary."
-          : `${boxes.length - on.length} still open before this is done.`;
+        ring.style.strokeDashoffset = String(477.5 * (1 - on.length / boxes.length));
+        meter.classList.toggle("full", on.length === boxes.length);
+        document.getElementById("meter-msg").textContent = on.length === 0 ? "Nothing checked yet." : on.length === boxes.length ? "Done. Commit at a rollback boundary." : `${boxes.length - on.length} still open before this is done.`;
       }
       update();
       document.getElementById("reset").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); update(); });
+
+      // Install tabs
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      function select(t, focus) {
+        tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+        if (focus) t.focus();
+      }
+      tabs.forEach((t, i) => {
+        t.addEventListener("click", () => select(t));
+        t.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); select(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true); } });
+      });
     }
   </script>
 </Base>

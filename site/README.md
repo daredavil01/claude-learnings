@@ -7,9 +7,20 @@ build time (`../skills/claude-learnings/`, `../docs/sources/`, `../README.md`,
 
 | Page | Built from |
 | --- | --- |
-| `/` | `SKILL.md` (core rules, traps, checklist), README (why, pack tiers), the harvest ledger (findings) |
+| `/` | `SKILL.md` (core rules, traps, checklist, "where to read what"), README (why, pack tiers), the harvest ledger (findings), `references/*.md` (packs and the repos they cite) |
 | `/packs/` and `/packs/<name>/` | `references/*.md`, rendered by Astro's content layer; the matrix reads the repo codes each pack cites |
 | `/lessons/` | `docs/sources/2026-12-18-lessons-harvest.md`, parsed with `parseEntries` from `scripts/harvest.mjs` |
+
+## The landing page ("the Bug Tax Office")
+
+- **Receipt printer:** prints all traps with the total times paid (summed from the "Seen in" column).
+- **Session simulator:** each "where to read what" row is a task; picking one replays the pack loaded, its first rules and the traps on that path.
+- **Stack invoice:** choose a stack and get an itemised bill of packs, rules and traps (core packs always included).
+- **Constellation:** repos on the outer ring, packs inside, a line per citation; hover or focus to trace.
+- **Wall of receipts:** flip cards for each trap's fix; sort by times paid or A–Z.
+- **Pre-flight:** the done checklist with a progress ring and a "paid in full" stamp; ticks stay in the browser.
+
+Every animation stops under `prefers-reduced-motion`, and every interaction works by keyboard.
 
 ## Run it
 

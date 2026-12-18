@@ -264,3 +264,66 @@ export function inline(md: string): string {
 }
 
 export const harvestDate = longDate((HARVEST_FILE.match(/(\d{4}-\d{2}-\d{2})/) || ["", "2026-12-18"])[1]);
+
+// ---------- interactive models (derived, keyword-matched against the skill's own text) ----------
+
+/** Total times the traps were paid for, from the "Seen in" column. */
+export const totalPaid = traps.reduce((n, t) => n + t.times, 0);
+
+const packBySlug = new Map(packs.map((p) => [p.slug, p]));
+
+/** Which traps belong to which concern; matched against the trap's own wording. */
+const TRAP_RE: Record<string, RegExp> = {
+  "stack-cloudflare": /cloudflare|worker|wrangler|200 that|trailing slash|npm 11/i,
+  "stack-supabase": /postgrest|pgrst|supabase|migration|capped list/i,
+  "stack-astro": /astro|typescript 7|`dist\/`/i,
+  dependencies: /npm|lockfile|typescript|`dist\/`/i,
+  "agent-environment": /heredoc|pkill|crlf|cp1252/i,
+  verification: /health check|gate|test/i,
+  "layout-css-a11y": /overflow|stylesheet|layout shift|font/i,
+  "data-and-sources": /snippet|capped list|failed query|third-party host/i,
+  fetching: /third-party host|snippet|200 that/i,
+  "dates-and-languages": /utc|language or script/i,
+  "ai-features": /model/i,
+  "design-handoffs": /design export|designsync/i,
+  "lessons-loop": /claude\.md/i,
+  seo: /trailing slash|200 that/i,
+};
+const trapsFor = (slug: string) => (TRAP_RE[slug] ? traps.filter((t) => TRAP_RE[slug].test(t.trap)) : []);
+
+/** "When you are… → read" rows from SKILL.md become runnable tasks in the session simulator. */
+export const tasks = [...readWhen.entries()]
+  .filter(([slug]) => packBySlug.has(slug) && !["repos", "disagreements"].includes(slug))
+  .map(([slug, when]) => {
+    const p = packBySlug.get(slug)!;
+    return {
+      slug,
+      when: when.replace(/`/g, ""),
+      title: p.title,
+      rules: p.rules,
+      headlines: p.headlines.map((h) => h.replace(/[`*]/g, "")),
+      traps: trapsFor(slug).map((t) => ({ trap: t.trap.replace(/`/g, ""), times: t.times, fix: t.fix.replace(/`/g, "") })),
+    };
+  });
+
+/** Stack builder: each choice adds packs; core packs always apply. */
+const STACKS = [
+  { id: "astro", label: "Astro", packs: ["stack-astro"] },
+  { id: "cloudflare", label: "Cloudflare", packs: ["stack-cloudflare"] },
+  { id: "d1", label: "D1", packs: ["stack-d1"] },
+  { id: "supabase", label: "Supabase", packs: ["stack-supabase"] },
+  { id: "ai", label: "AI features", packs: ["ai-features"] },
+  { id: "story", label: "Data stories", packs: ["storytelling", "fetching"] },
+  { id: "india", label: "Readers in India", packs: ["dates-and-languages"] },
+  { id: "seo", label: "SEO", packs: ["seo"] },
+  { id: "design", label: "Design exports", packs: ["design-handoffs"] },
+];
+export const stacks = STACKS.map((s) => ({
+  ...s,
+  packs: s.packs.filter((p) => packBySlug.has(p)).map((slug) => ({ slug, title: packBySlug.get(slug)!.title, rules: packBySlug.get(slug)!.rules })),
+  traps: [...new Set(s.packs.flatMap((p) => trapsFor(p).map((t) => t.trap.replace(/`/g, ""))))],
+}));
+export const corePacks = rulePacks
+  .filter((p) => p.tier === "Core")
+  .map((p) => ({ slug: p.slug, title: p.title, rules: p.rules, traps: trapsFor(p.slug).map((t) => t.trap.replace(/`/g, "")) }));
+export const trapTimes = Object.fromEntries(traps.map((t) => [t.trap.replace(/`/g, ""), t.times]));

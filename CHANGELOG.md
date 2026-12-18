@@ -11,6 +11,9 @@ A release adds a heading; it never renames the last one.
   pack with a pack × repo coverage matrix, and a searchable library of all 197
   harvested lessons. Every number and rule is read from the skill's files at
   build time. Astro 7.4.14 with exact pins, lockfile written with npm 10.9.2.
+- Landing page redesigned as "the Bug Tax Office": a receipt printer hero, a
+  session simulator, a stack invoice, a repo × pack constellation, a flip-card
+  wall of traps and a pre-flight checklist with a "paid in full" stamp.
 - `scripts/harvest.mjs`: `parseEntries` records each entry's `##` section, so a
   harvest ledger keeps its pack grouping; the site imports this parser.
 

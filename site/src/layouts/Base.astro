@@ -16,11 +16,11 @@ const fontFaces = `
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:optional;src:url(${sansUrl}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400 600;font-display:optional;src:url(${monoUrl}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}`;
 const nav = [
-  { href: `${base}#rules`, label: "Rules", key: "", opt: true, narrow: false },
+  { href: `${base}#simulator`, label: "Simulator", key: "", opt: true },
+  { href: `${base}#stack`, label: "Your stack", key: "", opt: true },
   { href: `${base}#traps`, label: "Traps", key: "", opt: true },
   { href: `${base}packs/`, label: "Packs", key: "packs", opt: false, narrow: true },
   { href: `${base}lessons/`, label: "Lessons", key: "lessons", opt: false },
-  { href: `${base}#install`, label: "Install", key: "", opt: true },
 ];
 ---
 <!doctype html>
@@ -30,7 +30,8 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0c0f" />
+    <meta name="theme-color" content="#f1f1ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -43,13 +44,7 @@ const nav = [
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href={base}>
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-            <rect x="2" y="2" width="22" height="22" rx="5" fill="none" stroke="#ff7a52" stroke-width="2.5" />
-            <path d="M8 13.5l3.2 3.2L18.5 9" fill="none" stroke="#f1f1ec" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          claude-learnings
-        </a>
+        <a class="brand" href={base}><span class="tick" aria-hidden="true">✓</span>claude-learnings</a>
         <nav class="nav" aria-label="Main">
           {nav.map((n) => (
             <a class={n.opt ? "opt" : n.narrow ? "narrow-hide" : ""} href={n.href} aria-current={n.key && n.key === current ? "page" : undefined}>{n.label}</a>
@@ -63,6 +58,7 @@ const nav = [
     </main>
     <footer class="site-footer">
       <div class="wrap">
+        <p class="big" aria-hidden="true">Pay once<span>.</span></p>
         <div class="f-top">
           <div>
             <strong>claude-learnings {VERSION}</strong>

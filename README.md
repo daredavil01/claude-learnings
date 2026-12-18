@@ -21,6 +21,9 @@ in the harvest.
 - **Source ledger, unedited:** [`docs/sources/2026-11-02-build-lessons-ledger.md`](docs/sources/2026-11-02-build-lessons-ledger.md)
 - **December harvest (v0.2.0 source):** [`docs/sources/2026-12-18-lessons-harvest.md`](docs/sources/2026-12-18-lessons-harvest.md)
 - **Ready-to-post announcements:** [`docs/social-posts.md`](docs/social-posts.md)
+- **Website (Astro):** [`site/`](site/) builds a landing page, the packs and a
+  searchable library of every harvested lesson straight from this repo's files
+  (`cd site && npm ci && npm run build`).
 
 ---
 
@@ -361,6 +364,7 @@ skills/claude-learnings/
   references/                       19 rule packs + disagreements + repo codes
   templates/LEARNINGS.md            shared entry format
   scripts/harvest.mjs               cross-repo harvest (Node 18+, no deps)
+site/                               Astro landing page and lessons library (reads the files above)
 docs/
   infographic.html                  interactive infographic (claude.ai artifact source)
   social-posts.md                   LinkedIn and WhatsApp announcements

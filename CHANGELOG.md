@@ -4,6 +4,16 @@ A release adds a heading; it never renames the last one.
 
 ## [Unreleased]
 
+### Added
+
+- `site/`: an Astro site with a landing page (hero, core rules, traps, packs,
+  December findings, interactive done checklist, install), a page per reference
+  pack with a pack × repo coverage matrix, and a searchable library of all 197
+  harvested lessons. Every number and rule is read from the skill's files at
+  build time. Astro 7.4.14 with exact pins, lockfile written with npm 10.9.2.
+- `scripts/harvest.mjs`: `parseEntries` records each entry's `##` section, so a
+  harvest ledger keeps its pack grouping; the site imports this parser.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

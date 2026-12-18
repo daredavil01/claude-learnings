@@ -1,0 +1,53 @@
+---
+import Base from "../../layouts/Base.astro";
+import { rulePacks, repos, stats, inline } from "../../lib/data";
+const base = import.meta.env.BASE_URL;
+const total = rulePacks.reduce((n, p) => n + p.rules, 0);
+---
+<Base title={`Packs · claude-learnings`} description={`${stats.packs} reference packs with ${total} rules, each citing the repos that paid for it.`} current="packs">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="crumbs"><a href={base}>claude-learnings</a> / packs</p>
+      <h1>{stats.packs} packs, {total} rules</h1>
+      <p>Each pack is one theme. Claude reads a pack only when the task needs it, so a stack the repo does not use contributes no rules. A filled dot means that repository is cited in the pack.</p>
+    </div>
+  </header>
+  <div class="wrap" style="padding-block:48px 96px">
+    <div style="min-width:0">
+      <div class="matrix-scroll" tabindex="0" role="region" aria-label="Pack by repository matrix, scrolls sideways">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Pack</span></th>
+              {repos.map((r) => <th scope="col" class={r.hasFile ? "lf" : ""} title={`${r.repo}: ${r.what}`}>{r.code}</th>)}
+              <th scope="col">Rules</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rulePacks.map((p) => (
+              <tr>
+                <th scope="row"><a href={`${base}packs/${p.slug}/`}>{p.title}</a></th>
+                {repos.map((r) => {
+                  const on = p.codes.includes(r.code);
+                  return <td>{on ? <span class="dot on" role="img" aria-label={`${r.code} cited`}></span> : <span class="dot" aria-hidden="true"></span>}</td>;
+                })}
+                <td class="num">{p.rules}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:12px;font-size:14px">Underlined codes keep a learnings file. Scroll the table sideways on a phone.</p>
+      <h2 style="font-size:clamp(26px,3.4vw,36px);margin:56px 0 24px">All packs</h2>
+      <div class="grid packs">
+        {rulePacks.map((p) => (
+          <a class="pack" href={`${base}packs/${p.slug}/`}>
+            <span class="p-top"><span class="tier">{p.tier}</span><span>{p.rules} rules</span></span>
+            <h3>{p.title}</h3>
+            <p set:html={inline(p.headlines[0] || p.when)} />
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>

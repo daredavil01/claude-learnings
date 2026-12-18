@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PackNav from "../../components/PackNav.astro";
+import { packs, repos, inline } from "../../lib/data";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("packs");
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const pack = packs.find((p) => p.slug === entry.id)!;
+const base = import.meta.env.BASE_URL;
+const names = new Map(repos.map((r) => [r.code, r.repo]));
+---
+<Base title={`${pack.title} · claude-learnings`} description={pack.intro.replace(/[`*]/g, "")} current="packs">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="crumbs"><a href={base}>claude-learnings</a> / <a href={`${base}packs/`}>packs</a> / {pack.slug}.md</p>
+      <h1>{pack.title}</h1>
+      <p set:html={inline(pack.intro)} />
+      <div class="meta-row">
+        <span class="code-chip">{pack.tier}</span>
+        {pack.rules > 0 && <span class="code-chip">{pack.rules} rules</span>}
+        {pack.isNew && <span class="code-chip">new in 0.2.0</span>}
+        {pack.codes.map((c) => <span class="code-chip" title={names.get(c)}>{c}</span>)}
+      </div>
+    </div>
+  </header>
+  <div class="wrap doc-layout">
+    <PackNav current={pack.slug} />
+    <article class="prose"><Content /></article>
+  </div>
+</Base>

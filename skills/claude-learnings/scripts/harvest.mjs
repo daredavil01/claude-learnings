@@ -46,11 +46,14 @@ export function parseEntries(text) {
   const entries = [];
   let current = null;
   let field = null;
+  let section = ""; // last "## " heading, e.g. a pack title in a harvest ledger
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trimEnd();
+    const sec = line.match(/^##\s+(.+?)\s*$/);
+    if (sec) section = sec[1].replace(/\s*\(\d+\)$/, "");
     const h = line.match(HEADING);
     if (h) {
-      current = { date: h[1], title: h[2], Repo: "", Trigger: "", Learning: "", Rule: "", Tags: "", Promoted: "" };
+      current = { date: h[1], title: h[2], section, Repo: "", Trigger: "", Learning: "", Rule: "", Tags: "", Promoted: "" };
       entries.push(current);
       field = null;
       continue;
